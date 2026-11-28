@@ -598,3 +598,11 @@ label.f>input,label.f>select{height:44px;box-sizing:border-box}
 .row>label.f{max-width:220px}
 .row:has(>label.f)>.btn{height:44px;padding-left:18px;padding-right:18px}
 .row:has(>label.f)>label.c{height:44px;display:inline-flex;align-items:center}
+
+/* ---- TradingView Lightweight Charts host ---- */
+.tvHost{position:relative;width:100%;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,rgba(79,140,255,.035),transparent 40%)}
+.tvBar{position:absolute;top:8px;left:10px;z-index:5;display:flex;gap:4px;background:rgba(11,18,32,.72);border:1px solid var(--ln);border-radius:9px;padding:3px;backdrop-filter:blur(6px)}
+.tvBar button{all:unset;cursor:pointer;font-size:12px;font-weight:600;color:var(--mu);padding:4px 9px;border-radius:6px}.tvBar button:hover{background:var(--p3);color:#fff}
+.tvPaneTag{position:absolute;left:10px;bottom:30%;z-index:4;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--mu);pointer-events:none;text-transform:uppercase}
+html[data-theme=light] .tvBar{background:rgba(255,255,255,.85)}
+.tvCredit{font-size:11.5px;color:var(--mu);text-align:center;margin-top:6px}.tvCredit a{color:var(--mu)}
