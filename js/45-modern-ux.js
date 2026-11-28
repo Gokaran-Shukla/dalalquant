@@ -94,7 +94,7 @@ function exportCanvas(cv, name) {
 function addChartTools(tab) {
   const sec = document.getElementById('tab-' + tab); if (!sec) return;
   sec.querySelectorAll('canvas').forEach((cv, i) => {
-    if (cv.dataset.spark || cv.dataset.vix || cv.dataset.dl) return;
+    if (cv.dataset.spark || cv.dataset.vix || cv.dataset.dl || cv.closest('.tvHost') || (cv.style.display === 'none' && cv.nextElementSibling && cv.nextElementSibling.classList.contains('tvHost'))) return;
     const h = cv.getBoundingClientRect().height || cv.clientHeight || parseInt(getComputedStyle(cv).height) || 0; if (h && h < 100) return;
     cv.dataset.dl = '1';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'cvdl'; b.textContent = 'Download PNG'; b.setAttribute('aria-label', 'Download this chart as an image');
