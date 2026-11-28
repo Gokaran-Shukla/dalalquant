@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classic · DalalQuant — Indian Markets Terminal</title>
+<meta name="description" content="DalalQuant: investing, trading and algo-trading terminal for NSE/BSE — rankings, screener, fundamentals, intrinsic value, F&O option chain and strategy builder, backtesting and broker connectivity.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/dalalquant.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B0F17">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<div style="background:#13243d;border-bottom:1px solid #2b4f86;color:#cbd5e1;font:14px Inter,system-ui,sans-serif;padding:8px 14px;text-align:center">You are viewing <b>DalalQuant classic (v1)</b> — the earlier version with the original charts. Your watchlists and settings are shared with the new version. <a href="../" style="color:#F5A524;font-weight:700">Open the new version (v2) →</a></div>
+<header class="top">
+  <a class="brand" href="#home" data-tab="home" aria-label="DalalQuant home"><img src="icons/icon.svg" width="34" height="34" alt=""><span>DalalQuant</span></a>
+  <nav id="gnav" aria-label="Main sections"></nav>
+  <input id="search" type="search" aria-label="Search symbol or company" list="symlist" placeholder="Search stocks, F&amp;O, indices…" autocomplete="off">
+  <datalist id="symlist"></datalist>
+  <button type="button" id="bell" class="iconbtn" aria-label="Alerts and notifications" aria-haspopup="true" aria-expanded="false" title="Alerts"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+  <button type="button" id="themeBtn" class="iconbtn" aria-label="Switch to light theme" title="Light / dark theme"></button>
+  <span id="modeBadge"></span>
+  <span id="clock"></span>
+</header>
+<div id="banner"></div>
+<div id="tape"><div id="tapeIn"></div></div>
+<div id="flash"></div>
+<div class="shell">
+  <main>
+    <nav id="nav" aria-label="Section"></nav>
+    <section class="tab" id="tab-markets"></section>
+    <section class="tab" id="tab-mood"></section>
+    <section class="tab" id="tab-world"></section>
+    <section class="tab" id="tab-news"></section>
+    <section class="tab" id="tab-cap"></section>
+    <section class="tab" id="tab-rankings"></section>
+    <section class="tab" id="tab-screener"></section>
+    <section class="tab" id="tab-enquiry"></section>
+    <section class="tab" id="tab-ai"></section>
+    <section class="tab" id="tab-analyze"></section>
+    <section class="tab" id="tab-intraday"></section>
+    <section class="tab" id="tab-inst"></section>
+    <section class="tab" id="tab-quant"></section>
+    <section class="tab" id="tab-quantp"></section>
+    <section class="tab" id="tab-backtest"></section>
+    <section class="tab" id="tab-options"></section>
+    <section class="tab" id="tab-foa"></section>
+    <section class="tab" id="tab-funds"></section>
+    <section class="tab" id="tab-portfolio"></section>
+    <section class="tab" id="tab-pnl"></section>
+    <section class="tab" id="tab-journal"></section>
+    <section class="tab" id="tab-alerts"></section>
+    <section class="tab" id="tab-algo"></section>
+    <section class="tab" id="tab-data"></section>
+  </main>
+  <p class="disc">Signals are rule-based calculations on the data shown — not investment advice. Markets carry risk.</p>
+</div>
+<nav id="bnav" aria-label="Main sections"></nav>
+<div id="modal"><div class="box" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script src="js/00-core.js"></script>
+<script src="js/01-state.js"></script>
+<script src="js/02-dates-quarters.js"></script>
+<script src="js/03-simulated-demo-data.js"></script>
+<script src="js/04-indicators.js"></script>
+<script src="js/05-universe-index-build.js"></script>
+<script src="js/06-metrics-valuation-scoring.js"></script>
+<script src="js/07-charts-canvas.js"></script>
+<script src="js/08-shell-nav-mode.js"></script>
+<script src="js/09-markets.js"></script>
+<script src="js/10-rankings.js"></script>
+<script src="js/11-screener-query-language.js"></script>
+<script src="js/12-company-analyzer.js"></script>
+<script src="js/13-strategy-lab-backtest.js"></script>
+<script src="js/14-f-o-options.js"></script>
+<script src="js/15-portfolio.js"></script>
+<script src="js/16-algo-brokers.js"></script>
+<script src="js/17-data-settings.js"></script>
+<script src="js/18-world-us-commodities.js"></script>
+<script src="js/19-news-events.js"></script>
+<script src="js/20-ask-company-enquiry.js"></script>
+<script src="js/21-market-mood-sector-rotation-govt-policy.js"></script>
+<script src="js/22-large-mid-small-cap-pools.js"></script>
+<script src="js/23-quant-lab-numerical-machinery.js"></script>
+<script src="js/24-extra-charts-donut-radar-prob-gauge.js"></script>
+<script src="js/25-exhaustive-forecasting-engine-16-models-.js"></script>
+<script src="js/26-p-l-report-broker-tradebook-holdings.js"></script>
+<script src="js/27-institutional-desk-fii-dii-methods.js"></script>
+<script src="js/28-nse-data-panels-delivery-fii-dii-deals-i.js"></script>
+<script src="js/29-alerts-morning-brief.js"></script>
+<script src="js/30-f-o-analytics.js"></script>
+<script src="js/31-intraday.js"></script>
+<script src="js/32-strategy-research-python-walk-forward-mo.js"></script>
+<script src="js/33-funds-etfs-ipos-fixed-income.js"></script>
+<script src="js/34-journal-tax-harvesting-rebalancing-goals.js"></script>
+<script src="js/35-ai-analyst-daily-brief-document-q-a.js"></script>
+<script src="js/36-events.js"></script>
+<script src="js/38-track-record.js"></script>
+<script src="js/39-xs-model.js"></script>
+<script src="js/40-event-driven.js"></script>
+<script src="js/41-alt-data.js"></script>
+<script src="js/42-exec-risk.js"></script>
+<script src="js/43-app-sync.js"></script>
+<script src="js/44-live-agent.js"></script>
+<script src="js/45-modern-ux.js"></script>
+<script src="js/46-pro-features.js"></script>
+<script src="js/47-symbol-search.js"></script>
+<script src="js/48-watchlists.js"></script>
+<script src="js/49-vol-lists.js"></script>
+<script src="js/50-decision-lab.js"></script>
+<script src="js/99-boot.js"></script>
+
+</body>
+</html>

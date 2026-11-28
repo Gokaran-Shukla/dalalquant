@@ -8,6 +8,13 @@
 
 DalalQuant is a single-page terminal covering investing, trading and algo trading on NSE/BSE. It also includes US stocks, world indices, commodities, FX, bonds and crypto. Everything runs in your browser. The small optional **bridge** (`bridge/bridge.py`) adds real-time data, news and order routing through your own broker account.
 
+## Versions
+
+- **v2.0.0 (current)** — https://gokaran-shukla.github.io/dalalquant/ — TradingView-quality charts, Decision Lab, My Radar, smart volatility lists. See [CHANGELOG.md](CHANGELOG.md).
+- **Classic (v1)** — https://gokaran-shukla.github.io/dalalquant/classic/ — the earlier interface with the original canvas charts, kept for anyone who prefers it. Both share the same browser data.
+
+Price charts use [TradingView Lightweight Charts™](https://www.tradingview.com/lightweight-charts/) — Copyright © 2025 TradingView, Inc., Apache-2.0 (bundled in `vendor/lightweight-charts`).
+
 ## What's inside
 
 The sections below are grouped into eight tabs: **Markets, Charts, F&O, Quant, Portfolio, Screener, Backtest and Setup**. Each tab has its own row of section buttons. On phones a bottom bar gives Markets, Charts, F&O, Portfolio and a **More** sheet listing every section.
