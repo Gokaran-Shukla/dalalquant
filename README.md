@@ -182,3 +182,9 @@ If DalalQuant helps your work, please cite the software:
 ```
 
 GitHub's **"Cite this repository"** button (from `CITATION.cff`) gives the same reference in APA and BibTeX.
+
+## License
+
+DalalQuant is released under the [MIT License](LICENSE) — free to use, modify and share, including commercially, as long as the copyright notice is kept. The bundled TradingView Lightweight Charts™ library (`vendor/lightweight-charts`) remains under its own Apache-2.0 license, © TradingView, Inc.
+
+DalalQuant is an analysis tool, not investment advice; trading involves risk.
