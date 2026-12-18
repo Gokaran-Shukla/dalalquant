@@ -1,0 +1,7 @@
+{"name":"DemoCo Industries (synthetic)","symbol":"DEMO","price":1450,"shares":20,
+ "fundamentals":{"revenue":12000,"ebitda":2400,"ebit":1900,"da":500,"maintenance_capex":450,"net_income":1350,
+  "dps":15,"book_value":8000,"intangibles":600,"fcff":1300,"fcff_history":[900,1100,1250,1180,1300],"fcfe":1150,
+  "total_debt":2500,"cash":1200},
+ "market":{"rf":0.068,"erp":0.07,"beta":1.05,"tax":0.2517,"aaa_yield":0.075},
+ "assumptions":{"g1":0.14,"n1":5,"n2":5,"g_term":0.055},
+ "peers":{"pe":[24,28,31,22,35,90],"ev_ebitda":[14,16,18,13,20],"pb":[3.5,4.2,5.0,3.0],"ps":[2.0,2.6,3.1,1.8]}}
