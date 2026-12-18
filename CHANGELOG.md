@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.1.0 — 2026-12-19
+### New: Valuation & Forecast Lab (Quant → Valuation & Forecast Lab)
+- Search any company by name (via the bridge) and get a full probabilistic valuation and multi-horizon price forecast from the new Python engine `intrinsiq/` (runs in your browser through Pyodide, or on the bridge).
+- 18 intrinsic-value models, Monte-Carlo with Sobol sequences and a Gaussian copula, Bayesian pooling with correlated model errors, 50/80/90/95% confidence intervals, BUY/HOLD/SELL with probabilities, buy and sell zones, confidence score, sensitivity tornado, DCF grid, reverse DCF, leave-one-model-out.
+- Next-day, next-week, next-month and next-quarter forecasts (random walk, drift, EWMA, AR(p), ridge, k-NN, OU mean reversion, damped Holt, optional gradient-boosted trees; GARCH(1,1)-t volatility with variance-ratio correction) with walk-forward back-tests, Diebold–Mariano tests and conformal-calibrated bands; predicted-vs-actual charts.
+- Point-in-time intrinsic-value back-test with every model side by side and a "closest to reality" ranking.
+- Company health green/red flags (Piotroski F, Altman Z″, Beneish M, cash conversion, leverage, interest cover, pledge, dilution, trend, liquidity) and a STAY AWAY warning.
+- "Going crazy" detector: SADF bubble/crash test, moves in own-volatility units, NSE circuit streaks, volume surge, price vs intrinsic-value band.
+- Seasonal cycle by calendar month for the stock, its sector and vs NIFTY, with Benjamini–Hochberg correction and leave-one-year-out validation; timing guidance.
+- Indian-market handling: bonus/split auto-adjustment, circuit-band clipping, bank/NBFC mode, promoter pledge.
+- Live ledger: every forecast is logged and scored when the real price arrives; CSV export.
+- Built-in Guide, Math & proofs (KaTeX, colour-coded equations) and Practice quizzes.
+- Bridge: `/intrinsiq/resolve`, `/intrinsiq/data`, `/intrinsiq/run`; requirements add numpy, scipy (scikit-learn optional).
+
 ## v2.0.0 — 2026-11-28
 **Live site:** https://gokaran-shukla.github.io/dalalquant/ · **Classic (v1) site:** https://gokaran-shukla.github.io/dalalquant/classic/
 

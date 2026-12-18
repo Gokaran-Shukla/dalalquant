@@ -1515,6 +1515,68 @@ def fundamentals(symbol: str):
     return out
 
 
+# ---- intrinsiq: probabilistic intrinsic value + multi-horizon forecast ---------------------
+# The same Python engine the Valuation & Forecast Lab page runs in the browser (Pyodide).
+# Running it here is faster and adds gradient-boosted trees when scikit-learn is installed.
+def _intrinsiq():
+    import sys as _s
+    root = str(Path(__file__).resolve().parent.parent / "intrinsiq")
+    if root not in _s.path:
+        _s.path.insert(0, root)
+    import intrinsiq.engine as eng
+    import intrinsiq.fetch as fch
+    return eng, fch
+
+
+_ICACHE: dict[str, tuple[float, dict]] = {}
+
+
+@app.get("/intrinsiq/resolve", dependencies=[Depends(auth)])
+def intrinsiq_resolve(q: str):
+    """Company name (or symbol) -> best NSE stock matches."""
+    rows = [r for r in symbols_search(q, "stock", 10)["rows"] if r.get("type") == "stock"]
+    return {"rows": rows}
+
+
+@app.get("/intrinsiq/data", dependencies=[Depends(auth)])
+def intrinsiq_data(symbol: str, peers: str = "", rf: float = 0.068, erp: float = 0.07):
+    """Annual fundamentals (5 yrs incl. forensic items), full adjusted price history and peer multiples."""
+    key = f"{symbol}|{peers}|{rf}|{erp}"
+    if key in _ICACHE and time.time() - _ICACHE[key][0] < 6 * 3600:
+        return _ICACHE[key][1]
+    _, fch = _intrinsiq()
+    sym = symbol.upper()
+    yahoo = (EXTRA_SYMS.get(sym) or {}).get("yahoo") or (sym if "." in sym else sym + ".NS")
+    try:
+        data = fch.fetch_company(yahoo, [p for p in peers.split(",") if p.strip()][:12], rf=rf, erp=erp)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"could not fetch {symbol}: {e}")
+    data["symbol"] = sym
+    try:
+        import nse_data
+        for r in nse_data.pledges():
+            if (r.get("sym") or "").upper() == sym and r.get("pledgedPct") is not None:
+                data["fundamentals"]["pledge_pct"] = float(r["pledgedPct"])
+                break
+    except Exception:  # noqa: BLE001
+        pass
+    _ICACHE[key] = (time.time(), data)
+    return data
+
+
+@app.post("/intrinsiq/run", dependencies=[Depends(auth)])
+async def intrinsiq_run(request: Request):
+    eng, _ = _intrinsiq()
+    data = await request.json()
+    try:
+        import sklearn  # noqa: F401
+        gbm = True
+    except Exception:  # noqa: BLE001
+        gbm = False
+    import asyncio
+    return await asyncio.to_thread(eng.run, data, 8192, True, True, True, gbm)
+
+
 # ---- world markets (yfinance) -----------------------------------------------
 GLOBAL_MAP = {"GIFTNIFTY": None, "IN10Y": None}  # not on Yahoo; supply via your broker/data vendor
 
