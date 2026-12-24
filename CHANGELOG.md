@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.2.0 — 2026-12-25
+### New: Model Arena (Quant → Model Arena)
+- 23 published quant model families plus a random control: time-series momentum, EWMAC, Donchian, Kalman trend, 12−1 / 52-week-high / residual momentum, reversal, low volatility, betting against beta, seasonality, PCA stat-arb, cointegration pairs, GARCH volatility targeting, hidden-Markov regimes, minimum variance (Ledoit–Wolf), risk parity, HRP, Black–Litterman, ridge, boosted trees, neural network, signal blend.
+- Walk-forward tests on real NSE prices (about 40 large caps from 2016, NIFTY 200 for two years, or your own bridge/CSV prices), never on the simulated demo data. Indian costs, next-day execution, futures roll, survivorship note.
+- Skill-or-luck statistics: Newey–West t, deflated Sharpe, White's reality check, probability of backtest overfitting, sub-period and parameter checks, 50 random portfolios.
+- Volatility contest (EWMA, GARCH, GJR, HAR; QLIKE and Diebold–Mariano), regime probabilities, next-month ranking with honest probabilities, sizing / impact / cost calculators.
+### New: Model Derivations (Quant → Model Derivations)
+- Every model derived step by step with colour-coded equations, what the code does, where it breaks, questions with answers, and its live test result.
+### Fixed
+- Coloured equations in the Valuation & Forecast Lab failed to render (KaTeX macro colours were not escaped).
+
 ## v2.1.0 — 2026-12-19
 ### New: Valuation & Forecast Lab (Quant → Valuation & Forecast Lab)
 - Search any company by name (via the bridge) and get a full probabilistic valuation and multi-horizon price forecast from the new Python engine `intrinsiq/` (runs in your browser through Pyodide, or on the bridge).
