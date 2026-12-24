@@ -43,6 +43,7 @@ function ssDraw() { const b = $('#ssBody'); if (b) b.innerHTML = ssBodyHtml(); c
 // ---- adding a symbol to the terminal (and loading its real data)
 async function ssEnsure(r) {
   if (S.bySym[r.sym]) return S.bySym[r.sym];
+  if (RT.wait()) await RT.load(); if (RT.on && await rtEnsure(r.sym)) return S.bySym[r.sym]; if (RT.on && !S.bridge.ok) { toast(`${esc(r.sym)} has no free price source. Connect your broker to load it.`, 5000); return null }
   const glob = r.route === 'yahoo' && !/Bombay|BSE/i.test(r.exch || '');
   const s = { sym: r.sym, name: r.name || r.sym, sector: r.sector || 'Other', codes: glob ? 'U' : '', exch: r.exch || (glob ? 'US' : 'NSE') };
   if (r.type === 'etf') s.etf = 1; if (r.type === 'crypto') s.crypto = 1;
@@ -50,7 +51,7 @@ async function ssEnsure(r) {
   const extra = LS.get('dq_uni_extra', []); if (!extra.find(e => e.sym === s.sym)) { extra.push(s); LS.set('dq_uni_extra', extra) }
   addSymbol(s); computeAll();
   if (S.bridge.ok) await ssLoadOne(s.sym); else toast(`${esc(s.sym)} added with simulated prices — connect the bridge to load real data`, 5000);
-  return S.bySym[s.sym] }
+  rtPrune(); return S.bySym[s.sym] }
 async function ssLoadOne(sym) { const d = S.D[sym]; try { const r = await bridgeFetch(`/history?symbol=${encodeURIComponent(sym)}&interval=day&days=1100`, { timeout: 60000 }); if (Array.isArray(r.bars) && r.bars.length > 5) { d.bars = r.bars.map(x => ({ t: String(x.t).slice(0, 10), o: +x.o, h: +x.h, l: +x.l, c: +x.c, v: +x.v || 0, d: x.d != null ? +x.d : null })); d.src.px = 'live' } } catch (e) { toast(`Could not load ${esc(sym)} history: ${esc(e.message)}`, 5000) }
   if (S.bySym[sym].mkt === 'IN') { try { const f = await bridgeFetch(`/fundamentals?symbol=${encodeURIComponent(sym)}`, { timeout: 30000 }); if (f && Array.isArray(f.q) && f.q.length >= 4) applyFund(sym, f) } catch (e) { } }
   mergeDates(); computeAll(); updateMode() }

@@ -12,7 +12,7 @@ DalalQuant is a single-page terminal covering investing, trading and algo tradin
 ## Stocks and Sectors (v2.3)
 Real closing data for every NSE stock, no broker needed. `tools/build_market.py` runs every trading evening (`.github/workflows/market-data.yml`) and publishes calculated numbers, not price history, as `market.json` on the `data` branch. Your browser downloads the rest from public repositories when a page needs it: company figures (`cajeeneshagrawal/Fundamental-Analysis`), accounts, flows, headlines and older prices (`devrajai/ArthaSaar`), recent prices and index levels (`jkbisltd/nse-data`), daily NSE files (`tilak999/NSE-Data-bank`).
 
-Data belongs to its sources (NSE, BSE, Yahoo Finance and others). The Markets, Charts, F&O, Screener and Portfolio sections still use your bridge or CSV files, and simulated prices until you connect one.
+Data belongs to its sources (NSE, BSE, Yahoo Finance and others). The Markets, Charts, Quant, Screener, Backtest and Portfolio sections use the same real closing prices. Your broker bridge or an imported CSV takes priority where present. Minute candles and option-chain quotes have no free source and need the bridge.
 
 ## Model Arena and Model Derivations (v2.2)
 **Quant → Model Arena** tests 23 published quant model families on real NSE prices, after Indian costs, and asks whether each result is skill or luck. **Quant → Model Derivations** derives each one step by step.
@@ -92,7 +92,7 @@ See [intrinsiq/README.md](intrinsiq/README.md).
 
 ## Data: demo vs live
 
-The site works offline using **clearly labelled simulated data** (yellow `SIM` badges). It never shows invented news. For real data, use one of these:
+The site loads real NSE closing data by itself (about 200 shares with two years of candles; any other share when you open it). Only if that download fails does it fall back to **clearly labelled simulated data** (yellow `SIM` badges). It never shows invented news. For live or your own data, use one of these:
 
 1. **Bridge (recommended).** Real-time quotes, history, option chains and orders through your broker. Fundamentals, world markets and news come from yfinance and public RSS feeds.
 2. **CSV import.** Load price history and quarterly fundamentals yourself (Data & Settings).

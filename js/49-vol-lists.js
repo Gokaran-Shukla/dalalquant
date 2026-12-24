@@ -48,6 +48,7 @@ async function vlLoad() {
   else VL_CACHE = { src: 'term', years: VL.years, rows: vlScore(S.uni.filter(s => s.mkt === 'IN').map(s => vlLocalStats(s, VL.years)).filter(Boolean)) } }
 function vlNote(x) { return `#${x.poolRank || '?'} most volatile of ${x.poolN || '?'} ${x.cat} caps · vol score ${fN(x.score, 0)} · ${(x.vol * 100).toFixed(0)}% annual vol · avg day range ${(x.adr * 100).toFixed(1)}% · ${x.d5} days ≥5%, ${x.d10} days ≥10% in ${VL.years}y · max ${fP(x.maxU, 0)} / ${fP(x.maxD, 0)}` }
 async function vlApply(pick) { const keep = WL.active; const made = {}; const add = [];
+  if (RT.on) for (const x of pick) if (!S.bySym[x.sym]) await rtEnsure(x.sym);
   for (const x of pick) { WL.meta[x.sym] = { mcap: x.mcap_cr, cat: x.cat, rank: x.rank, t: Date.now() };
     if (!S.bySym[x.sym]) { const s = { sym: x.sym, name: x.name || x.sym, sector: 'Other', codes: '', exch: 'NSE' }; const ex = LS.get('dq_uni_extra', []); if (!ex.find(e => e.sym === s.sym)) { ex.push(s); LS.set('dq_uni_extra', ex) } addSymbol(s); add.push(x.sym) } }
   ['Large', 'Mid', 'Small'].forEach(cap => { const rows = pick.filter(r => r.cat === cap);
@@ -56,7 +57,7 @@ async function vlApply(pick) { const keep = WL.active; const made = {}; const ad
   wlUse(keep); wlSave(); computeAll(); if (add.length && S.bridge.ok) vlBackfill(add); return { made, added: add.length } }
 async function vlBackfill(syms) { let i = 0, ok = 0; const bar = document.createElement('div'); bar.className = 'vlProg'; document.body.appendChild(bar);
   const one = async sym => { try { await ssLoadOne(sym); ok++ } catch (e) { } bar.textContent = `Loading real history & fundamentals for new list stocks: ${ok} / ${syms.length}`; if (ok % 15 === 0 && S.tab === 'lists') renderLists() };
-  const w = async () => { while (i < syms.length) await one(syms[i++]) }; await Promise.all([w(), w()]); bar.remove(); computeAll(); if (S.tab === 'lists') renderLists(); toast(`Loaded ${ok} new stocks — entry/exit calls are now based on real data`, 6000) }
+  const w = async () => { while (i < syms.length) await one(syms[i++]) }; await Promise.all([w(), w()]); bar.remove(); rtPrune(); computeAll(); if (S.tab === 'lists') renderLists(); toast(`Loaded ${ok} new stocks — entry/exit calls are now based on real data`, 6000) }
 async function vlDialog(reload) {
   if (reload || !VL_CACHE || VL_CACHE.src !== VL.src || VL_CACHE.years !== VL.years) {
     modal(`<div class="h3" style="font-size:18px">⚡ High-volatility watchlists</div><div class="vlBusy">${VL.src === 'nse' ? 'Scanning every NSE-listed stock from NSE end-of-day data…' : 'Scanning the stocks in this terminal…'}</div>`);

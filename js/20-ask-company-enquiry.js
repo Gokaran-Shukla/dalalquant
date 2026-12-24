@@ -5,7 +5,7 @@ function resultsWindow(){// next expected results window from Indian FY quarter 
  const now=new Date();const ends=[[5,30],[8,30],[11,31],[2,31]];// Jun30, Sep30, Dec31, Mar31 (month index)
  const cands=[];for(let y=now.getFullYear()-1;y<=now.getFullYear()+1;y++)ends.forEach(([m,d])=>{const e=new Date(y,m,d);const by=new Date(e.getTime()+(m===2?60:45)*86400000);cands.push({e,by})});
  const nx=cands.filter(c=>c.by>now).sort((a,b)=>a.by-b.by)[0];const {q,fy}=fyq(nx.e);return {label:`Q${q} FY${String(fy).slice(2)}`,qend:nx.e,by:nx.by}}
-function projections(m){if(!m.hasF||!(m.epsTTM>0))return null;const base=clamp(((m.rev3y??m.rev1y??0.08)*0.6+(m.np3y??m.np1y??0.08)*0.4),-0.1,0.3);const pe=(S.SEC[S.bySym[m.sym].sector]||{}).medPE||m.pe||15;
+function projections(m){if(!m.hasF||!(m.epsTTM>0))return null;const base=clamp(((m.rev3y??m.rev1y??0.08)*0.6+(m.np3y??m.np1y??0.08)*0.4),-0.1,0.3);const pe=(S.SEC[RT.sym(m.sym).sector]||{}).medPE||m.pe||15;
  const sc=[['Bear',base-0.06,pe*0.8],['Base',base,pe],['Bull',base+0.05,pe*1.15]].map(([n,g,xpe])=>{const eps3=m.epsTTM*Math.pow(1+g,3);const px=eps3*xpe;return {n,g,xpe,eps3,px,cagr:Math.pow(Math.max(px,0.01)/m.price,1/3)-1}});return {base,sc}}
 function driversRisks(m,s){const D=[],R=[];const P=(c,t,arr)=>{if(c)arr.push(t)};
  P(m.rev3y>0.15,`Fast top-line growth: sales compounding ${fPp(m.rev3y)} a year over 3 years`,D);P(m.np3y>m.rev3y&&m.np3y>0.1,`Operating leverage: profit growing faster (${fPp(m.np3y)}) than sales`,D);
@@ -18,7 +18,7 @@ function driversRisks(m,s){const D=[],R=[];const P=(c,t,arr)=>{if(c)arr.push(t)}
  const d=S.D[m.sym];if(d.sh&&d.sh.length>2){const a=d.sh[0].prom,b=d.sh[d.sh.length-1].prom;P(b<a-1.5,`Promoter holding down from ${fN(a,1)}% to ${fN(b,1)}%`,R);P(b>a+1,`Promoter holding up from ${fN(a,1)}% to ${fN(b,1)}%`,D)}
  const sec=s.sector;const G=globalCues();G.cues.filter(c=>c.sec.includes(sec)).forEach(c=>(c.dir>0?D:R).push('Global cue: '+c.txt));
  return {D,R}}
-function callFor(m){const c=S.cfg,b=S.D[m.sym].bars;const low20=Math.min(...b.slice(-20).map(x=>x.l)),hi20=Math.max(...b.slice(-20).map(x=>x.h));
+function callFor(m){const c=S.cfg,b=S.D[m.sym]?S.D[m.sym].bars:[{l:m.price-1.5*(m.atr||0),h:m.price+1.5*(m.atr||0),c:m.price}];const low20=Math.min(...b.slice(-20).map(x=>x.l)),hi20=Math.max(...b.slice(-20).map(x=>x.h));
  const stop=Math.max(0.01,Math.min(m.price-c.atrK*m.atr,low20*0.99));const r=m.price-stop;
  const inv=m.verdict==='BUY ZONE'||(m.opp&&!m.hardExit)?'ACCUMULATE':m.verdict==='HOLD'?'HOLD':m.verdict==='WAIT'?'WAIT FOR SETUP':'EXIT / AVOID';
  const ezLo=m.sma50&&m.sma50<m.price?Math.max(m.sma50,stop+r*0.3):m.price-r*0.5,ezHi=m.price;
