@@ -11,6 +11,6 @@ jobs:
       - run: npm test
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -r bridge/requirements.txt pytest
+      - run: pip install -r bridge/requirements.txt pytest httpx2
       - run: python -m pytest -q tests
       - run: python -c "import ast,sys; [ast.parse(open(f).read()) for f in ['bridge/bridge.py','bridge/nse_data.py','bridge/notify.py','bridge/live_feed.py','bridge/agent.py']]"
