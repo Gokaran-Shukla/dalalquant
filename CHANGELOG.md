@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.3.0 — 2026-12-25
+### New: Stocks and Sectors (real NSE closing data)
+- **Today**: market in one page — breadth, index levels, movers, sectors, FII/DII flows, 52-week highs and lows, headlines. It is now the landing page.
+- **Stock Search**: about 5,900 NSE and BSE companies; one page per share with price chart since 2019, score, good signs and warnings, financials, valuation against its sector, shareholding, technicals, risk and position size, past behaviour, peers, news and links. Shareable address `#stock/SYMBOL`.
+- **Nifty 50, Nifty Next 50, Sensex, Large, Mid and Small Cap**: ranked best to worst, with heatmap and movers. **Most Volatile** large and mid caps, **Movers**, **Red Flags**, **My Watchlist**.
+- **Sectors**: overview plus one tab for each of 19 sectors.
+- Nightly GitHub Action (`market-data.yml`) calculates returns, risk and trend from NSE's daily files, adjusted with NSE's list of splits and bonuses, and publishes `market.json` on the `data` branch.
+### Fixed
+- Opening the keyboard on a phone redrew the page and took the focus away from the field being typed in.
+- The pop-up of "opportunities" no longer appears when it would be based on simulated prices.
+
 ## v2.2.0 — 2026-12-25
 ### New: Model Arena (Quant → Model Arena)
 - 23 published quant model families plus a random control: time-series momentum, EWMAC, Donchian, Kalman trend, 12−1 / 52-week-high / residual momentum, reversal, low volatility, betting against beta, seasonality, PCA stat-arb, cointegration pairs, GARCH volatility targeting, hidden-Markov regimes, minimum variance (Ledoit–Wolf), risk parity, HRP, Black–Litterman, ridge, boosted trees, neural network, signal blend.

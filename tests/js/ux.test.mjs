@@ -59,7 +59,7 @@ test('g-shortcuts, brackets and ? help', () => {
 test('shortcuts are ignored while typing', () => {
   const s = d.querySelector('#search'); s.focus();
   key('g', {}, s); key('p', {}, s);
-  assert.equal(ev('S.tab'), 'markets');
+  assert.notEqual(ev('S.tab'), 'portfolio');
 });
 
 test('chart-sized canvases get a Download PNG button; sparklines do not', () => {

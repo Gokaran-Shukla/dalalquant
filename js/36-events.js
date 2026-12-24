@@ -162,6 +162,7 @@ document.addEventListener('change',e=>{const t=e.target;for(const h of EXTRA_CHA
 $('#search').addEventListener('change',e=>{const v=e.target.value.trim().toUpperCase();const s=S.bySym[v]||S.uni.find(x=>x.name.toUpperCase().includes(v));if(s){openSym(s.sym);e.target.value=''}});
 $('#enqQ')&&0;$('#search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.target.dispatchEvent(new Event('change'))}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
-let rsT;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>render(),150)});
+/* redraw canvases when the width changes; a phone keyboard only changes the height and must not steal the focus */
+let rsT,rsW=window.innerWidth;window.addEventListener('resize',()=>{if(window.innerWidth===rsW)return;rsW=window.innerWidth;clearTimeout(rsT);rsT=setTimeout(()=>{const a=document.activeElement;if(document.body.classList.contains('real')&&!['arena','mderiv'].includes(S.tab)||a&&/INPUT|TEXTAREA/.test(a.tagName))return;render()},150)});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==S.tab)go(h,false)});
 setInterval(()=>{if(!S.tick)return;Object.values(S.D).forEach(d=>{if(d.src.px!=='sim')return;const b=d.bars[d.bars.length-1];const R=Math.random;b.c=r2(b.c*(1+(R()+R()+R()-1.5)*0.004));b.h=Math.max(b.h,b.c);b.l=Math.min(b.l,b.c)});computeAll();checkPaper();if(['markets','rankings','algo','portfolio'].includes(S.tab))render()},3000);

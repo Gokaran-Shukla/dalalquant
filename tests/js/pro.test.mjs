@@ -17,9 +17,9 @@ const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true
 const w = dom.window, d = w.document, ev = c => w.eval(c);
 after(() => w.close());
 
-test('app lands on My Dashboard with default widgets', () => {
+test('app lands on the real-data Today page; My Dashboard has its default widgets', () => {
   assert.deepEqual(errors, []);
-  assert.equal(ev('S.tab'), 'home');
+  assert.equal(ev('S.tab'), 'today'); ev("go('home')");
   const ws = [...d.querySelectorAll('#dgrid .dw')].map(x => x.dataset.w);
   assert.deepEqual(ws, ['indices', 'watchlist', 'movers', 'heatmap', 'portfolio', 'breadth', 'opps', 'news']);
 });

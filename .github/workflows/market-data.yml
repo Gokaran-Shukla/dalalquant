@@ -1,0 +1,29 @@
+name: Market data
+# Recalculates market.json after each NSE session and replaces the single commit on the "data" branch.
+on:
+  schedule:
+    - cron: "10 21 * * 1-5"   # 02:40 IST, after the public archives have the day's files
+    - cron: "40 1 * * 2-6"    # 07:10 IST, a second try before the market opens
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: market-data
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pandas pyarrow numpy
+      - run: python tools/build_market.py out
+      - name: Publish to the data branch
+        run: |
+          cd out
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add market.json
+          git commit -q -m "Market data"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data

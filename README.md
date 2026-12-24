@@ -9,6 +9,11 @@
 DalalQuant is a single-page terminal covering investing, trading and algo trading on NSE/BSE. It also includes US stocks, world indices, commodities, FX, bonds and crypto. Everything runs in your browser. The small optional **bridge** (`bridge/bridge.py`) adds real-time data, news and order routing through your own broker account.
 
 
+## Stocks and Sectors (v2.3)
+Real closing data for every NSE stock, no broker needed. `tools/build_market.py` runs every trading evening (`.github/workflows/market-data.yml`) and publishes calculated numbers, not price history, as `market.json` on the `data` branch. Your browser downloads the rest from public repositories when a page needs it: company figures (`cajeeneshagrawal/Fundamental-Analysis`), accounts, flows, headlines and older prices (`devrajai/ArthaSaar`), recent prices and index levels (`jkbisltd/nse-data`), daily NSE files (`tilak999/NSE-Data-bank`).
+
+Data belongs to its sources (NSE, BSE, Yahoo Finance and others). The Markets, Charts, F&O, Screener and Portfolio sections still use your bridge or CSV files, and simulated prices until you connect one.
+
 ## Model Arena and Model Derivations (v2.2)
 **Quant → Model Arena** tests 23 published quant model families on real NSE prices, after Indian costs, and asks whether each result is skill or luck. **Quant → Model Derivations** derives each one step by step.
 
