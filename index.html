@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/dalalquant.css">
 <link rel="stylesheet" href="css/intrinsiq.css">
 <link rel="stylesheet" href="css/arena.css">
+<link rel="stylesheet" href="css/stocks.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B0F17">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -19,7 +20,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#home" data-tab="home" aria-label="DalalQuant home"><img src="icons/icon.svg" width="34" height="34" alt=""><span>DalalQuant</span></a>
+  <a class="brand" href="#today" data-tab="today" aria-label="DalalQuant home"><img src="icons/icon.svg" width="34" height="34" alt=""><span>DalalQuant</span></a>
   <nav id="gnav" aria-label="Main sections"></nav>
   <input id="search" type="search" aria-label="Search symbol or company" list="symlist" placeholder="Search stocks, F&amp;O, indices…" autocomplete="off">
   <datalist id="symlist"></datalist>
@@ -60,7 +61,7 @@
     <section class="tab" id="tab-data"></section>
   </main>
   <p class="disc">Signals are rule-based calculations on the data shown — not investment advice. Markets carry risk.</p>
-  <p class="tvCredit">DalalQuant v2.2.0 · <a href="classic/">Open the classic version (v1)</a> · Price charts: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a> — Copyright © 2025 TradingView, Inc. (Apache-2.0)</p>
+  <p class="tvCredit">DalalQuant v2.3.0 · <a href="classic/">Open the classic version (v1)</a> · Price charts: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a> — Copyright © 2025 TradingView, Inc. (Apache-2.0)</p>
 </div>
 <nav id="bnav" aria-label="Main sections"></nav>
 <div id="modal"><div class="box" id="modalBox"></div></div>
@@ -123,6 +124,9 @@
 <script src="js/quant-models-engine.js"></script>
 <script src="js/54-model-arena.js"></script>
 <script src="js/55-model-derivations.js"></script>
+<script src="vendor/hyparquet/hyparquet.min.js"></script>
+<script src="js/56-real-data.js"></script>
+<script src="js/57-stock-tabs.js"></script>
 <script src="js/99-boot.js"></script>
 
 </body>

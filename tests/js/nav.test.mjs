@@ -26,8 +26,8 @@ test('every section sits in exactly one group', () => {
   assert.deepEqual([...flat].sort(), [...ids].sort(), 'all sections grouped');
 });
 
-test('top bar shows 8 groups and the bottom bar 5 buttons', () => {
-  assert.equal(d.querySelectorAll('#gnav button').length, 8);
+test('top bar shows 10 groups and the bottom bar 5 buttons', () => {
+  assert.equal(d.querySelectorAll('#gnav button').length, 10);
   assert.equal(d.querySelectorAll('#bnav button').length, 5);
 });
 
