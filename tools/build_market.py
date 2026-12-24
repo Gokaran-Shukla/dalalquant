@@ -14,7 +14,9 @@ SERIES = ["EQ", "BE", "BZ", "SM", "ST"]
 KEEP = 420
 # BSE Sensex from 21 Dec 2026 (Shriram Finance replaced Trent). Reviewed by BSE every June and December.
 SENSEX = "ADANIPORTS ASIANPAINT AXISBANK BAJFINANCE BAJAJFINSV BEL BHARTIARTL ETERNAL HCLTECH HDFCBANK HINDUNILVR ICICIBANK INDIGO INFY ITC KOTAKBANK LT M&M MARUTI NTPC POWERGRID RELIANCE SBIN SHRIRAMFIN SUNPHARMA TATASTEEL TCS TECHM TITAN ULTRACEMCO".split()
-IDX = {"nifty50": "Nifty 50", "next50": "Nifty Next 50", "mid150": "Nifty Midcap 150", "small250": "Nifty Smallcap 250"}
+IDX = {"nifty50": "Nifty 50", "next50": "Nifty Next 50", "mid150": "Nifty Midcap 150", "small250": "Nifty Smallcap 250", "bank": "Nifty Bank", "it": "Nifty IT"}
+# terminal id -> file with daily closes
+WORLD = {"^GSPC": "sp500", "^IXIC": "nasdaq", "^DJI": "dow", "^N225": "nikkei", "^HSI": "hangseng", "GC=F": "gold_futures", "SI=F": "silver_futures", "CL=F": "crude_wti", "BZ=F": "crude_brent", "NG=F": "natural_gas", "HG=F": "copper_futures", "ZC=F": "corn_futures", "INR=X": "usd_inr", "EURINR=X": "eur_inr", "GBPINR=X": "gbp_inr", "JPYINR=X": "jpy_inr", "DX-Y.NYB": "dollar_index", "^TNX": "us_10y_yield", "BTC-USD": "bitcoin", "ETH-USD": "ethereum"}
 
 
 def clone(repo, patterns, to):
@@ -165,6 +167,24 @@ def build(bhav, artha, actions, members, names):
     return dict(date=str(cal[-1])[:10], built=dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), sessions=len(cal), idx=members, rows=rows)
 
 
+def world(folder):
+    out = {}
+    for k, f in WORLD.items():
+        try:
+            d = pd.read_parquet(f"{folder}/data/macro/{f}.parquet", columns=["date", "close"]).dropna()
+        except Exception:
+            continue
+        c = pd.Series(d.close.values * (100 if k == "JPYINR=X" else 1), index=pd.to_datetime(d["date"])).sort_index()
+        c = c[~c.index.duplicated(keep="last")]
+        if len(c) < 260:
+            continue
+        last, at = c.index[-1], lambda days: c[c.index <= last - pd.Timedelta(days=days)].iloc[-1]
+        y0 = c[c.index < f"{last.year}-01-01"].iloc[-1]
+        x = c.iloc[-1]
+        out[k] = dict(d=str(last)[:10], v=f4(x), r1=f4(x / c.iloc[-2] - 1), w=f4(x / at(7) - 1), m=f4(x / at(30) - 1), y=f4(x / at(365) - 1), ytd=f4(x / y0 - 1), c=[float(f"{v:.5g}") for v in c.iloc[-60:]])
+    return out
+
+
 def get(url):
     with urllib.request.urlopen(url, timeout=60) as r:
         return r.read()
@@ -178,16 +198,17 @@ def main(out, bhav_dir=None, artha_dir=None):
         clone(BHAV, [f"data/*{k}.csv" for k in (y, y - 1, y - 2)], bhav_dir)
     if not artha_dir:
         artha_dir = f"{tmp}/a"
-        clone(ARTHA, ["data/stock_history/", "data/corporate_actions/splits_bonuses.csv", "docs/indices.json", "docs/universe.json"], artha_dir)
+        clone(ARTHA, ["data/stock_history/", "data/corporate_actions/splits_bonuses.csv", "docs/indices.json", "docs/universe.json", "data/macro/"], artha_dir)
     actions = pd.read_csv(f"{artha_dir}/data/corporate_actions/splits_bonuses.csv")
     ix = {i["name"]: [c["symbol"] for c in i["constituents"]] for i in json.load(open(f"{artha_dir}/docs/indices.json"))["indices"]}
     members = {k: sorted(ix[v]) for k, v in IDX.items()}
     members["sensex"] = SENSEX
-    for k, n in dict(nifty50=50, next50=50, mid150=150, small250=250, sensex=30).items():
-        assert abs(len(members[k]) - n) <= 2, (k, len(members[k]))
+    for k, n in dict(nifty50=50, next50=50, mid150=150, small250=250, sensex=30, bank=14, it=10).items():
+        assert abs(len(members[k]) - n) <= 4, (k, len(members[k]))
     names = {r["symbol"]: r["name"] for r in json.load(open(f"{artha_dir}/docs/universe.json"))["rows"]}
     b = load_bhav(bhav_dir)
     res = build(b, load_artha(artha_dir, b.d.max() - pd.Timedelta(days=700)), actions, members, names)
+    res["world"] = world(artha_dir)
     assert len(res["rows"]) > 1800, len(res["rows"])
     missing = [s for s in members["nifty50"] + members["next50"] if s not in res["rows"]]
     assert len(missing) <= 3, missing

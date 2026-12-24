@@ -63,9 +63,10 @@ function iqFromApp(sym) {
   const put = (key, k, base = 0) => { const h = hist(k, base); if (h.length) { F[key] = h[h.length - 1]; F[key + '_history'] = h } };
   put('revenue', 'rev'); put('ebitda', 'ebitda'); put('net_income', 'np'); if (!FIN.has(s.sector)) put('fcff', 'fcf');
   if (d.equity) F.book_value = d.equity; F.total_debt = d.debt || 0; F.cash = d.cash || 0;
+  if (d.src.f === 'real') { const Y = d.y || [], h = (k, now) => { const a = Y.map(y => y[k]).filter(v => v != null); if (now != null) a.push(now); return a }; [['revenue', 'rev', m.revTTM], ['ebitda', 'ebitda', FIN.has(s.sector) ? null : m.ebitdaTTM], ['net_income', 'np', m.npTTM], ['fcff', 'fcf', m.fcfTTM]].forEach(([K, k, now]) => { const a = h(k, now); if (a.length) { F[K] = a[a.length - 1]; F[K + '_history'] = a } }) }
   const price = d.bars[d.bars.length - 1].c;
   if (m.dy && d.shares) F.dividends = m.dy * price * d.shares;
-  const g1 = m.rev3y != null ? m.rev3y : m.rev1y != null ? m.rev1y : null;
+  const g1 = m.rev3y != null ? m.rev3y : m.rev5y != null ? m.rev5y : m.rev1y != null ? m.rev1y : null;
   const data = { name: s.name || sym, symbol: sym, price, shares: d.shares, fundamentals: F, market: iqMarket(m.beta), assumptions: iqAssump(g1 != null ? Math.max(-0.05, Math.min(0.25, g1)) : null),
     peers: iqPeerLists(sym), bars: d.bars.map(b => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v })), settings: iqSettings(FIN.has(s.sector)), snapshots: [] };
   if (!d.shares) delete data.shares;

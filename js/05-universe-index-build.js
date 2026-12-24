@@ -20,7 +20,8 @@ function computeIndices(){
   S.IDX[def.id]={bars,members:mem.map(s=>s.sym),base:def.base};
   if(mem.every(s=>S.D[s.sym].src.px==='sim')){const k=0.95+rng(hash(def.id))()*0.1;bars.forEach(b=>{b.o*=k;b.h*=k;b.l*=k;b.c*=k})}
  }
+ if(RT.on)rtIndices();
  const nb=S.IDX['NIFTY 50']?S.IDX['NIFTY 50'].bars:[];const c=nb.map(b=>b.c);const v=[];
  for(let i=0;i<c.length;i++){if(i<21){v.push(null);continue}const r=[];for(let j=i-20;j<=i;j++)r.push(Math.log(c[j]/c[j-1]));v.push(std(r)*Math.sqrt(252)*100*1.05+5)}
- S.VIX=v;
+ S.VIX=RT.on&&RT.vix?nb.map(b=>RT.vix.get(b.t)??null):v;
 }

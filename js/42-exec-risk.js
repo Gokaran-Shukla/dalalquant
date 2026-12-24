@@ -32,7 +32,7 @@ placeOrder = async function (o) { const X = S.xr, R = S.algo.risk;
   if (X.corrOn && !exiting && o.side === 'BUY') { const syms = [...new Set([...Object.keys(S.paper.pos), o.sym])]; const c = corrState(syms); if (c.spike) xrAlert(`Correlation spike: avg 20-day correlation of the book ${fN(c.short, 2)} vs ${fN(c.long, 2)} long-run — positions are moving as one; consider cutting size`) }
   if (exiting && R.kill && S.xr.haltedBy) { R.kill = false; try { return await _placeOrder(o) } finally { R.kill = true } }
   return _placeOrder(o) };
-AFTER_COMPUTE.push(() => { if (!S.xr.ddOn) return; const d = ddState(); if (-d.dd * 100 >= S.xr.maxDD && !S.algo.risk.kill && Object.keys(S.paper.pos).length) { S.algo.risk.kill = true; S.xr.haltedBy = 'dd'; LS.set('dq_algo', S.algo); xrAlert(`Portfolio drawdown ${fP(d.dd)} ≥ ${S.xr.maxDD}% — kill switch engaged`) } });
+AFTER_COMPUTE.push(() => { if (!S.xr.ddOn || RT.state === 'idle' || RT.state === 'loading') return; const d = ddState(); if (-d.dd * 100 >= S.xr.maxDD && !S.algo.risk.kill && Object.keys(S.paper.pos).length) { S.algo.risk.kill = true; S.xr.haltedBy = 'dd'; LS.set('dq_algo', S.algo); xrAlert(`Portfolio drawdown ${fP(d.dd)} ≥ ${S.xr.maxDD}% — kill switch engaged`) } });
 
 // ---- TCA: fills vs that day's VWAP proxy (typical price) and the open (arrival)
 function tcaRows() { const src = (S.pnl && S.pnl.trades && S.pnl.trades.length) ? S.pnl.trades.map(t => ({ sym: t.sym, date: t.date, side: t.side, qty: t.qty, px: t.price, src: 'tradebook' })) : S.paper.orders.filter(o => o.status === 'FILLED').map(o => ({ sym: o.sym, date: new Date(o.time).toISOString().slice(0, 10), side: o.side, qty: o.qty, px: o.fill, src: 'paper', cost: o.cost }));

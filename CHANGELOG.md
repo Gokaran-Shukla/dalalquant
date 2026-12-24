@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.4.0 — 2026-12-24
+### Changed: the older sections now run on real NSE closing data
+- Markets, Market Mood, World, News, Large/Mid/Small, Company, Compare, Quant, Valuation Lab, Backtest, Portfolio, Alerts and the rest no longer start from simulated prices. A progress card shows while the data loads. Demo data appears only if the download fails, and the banner then says why.
+- **Screener and Rankings** cover every NSE share (about 2,660) instead of 294. New screener fields: Sales growth 5Years, Free cash flow, Free cash flow yield, Pledged shares, Promoter change 6months, Institution change 6months, Traded value, Delivery. New presets: Cash machines; Promoters buying, no pledge.
+- Real index levels, real India VIX, real FII/DII flows, and world indices, commodities and currencies with the date of each figure. World figures older than 4 days are shown but not used as signals.
+- Large, Mid and Small Cap comparison uses the full lists: 100, 150 and about 1,300 shares.
+- Any NSE share opens in Company, Quant and Backtest: its candles are fetched when you ask for it.
+- Shares with an unlikely-to-repeat profit get no fair value and cannot reach BUY ZONE.
+- Signal Track Record: the replay uses price signals only, because old company figures are not in the free data; simulated entries are removed from the ledger.
+### Removed on real data
+- US shares, simulated minute candles, demo funds and demo alternative data. Minute candles and option chains need your broker; the option chain is still theoretical until then and is labelled.
+### Fixed
+- **Earnings per share was last year's figure while the P/E covered the last four quarters.** Both now cover the last four quarters, in Stock Search too (for example Hindustan Petroleum 6.75, not 84.80). Checked against reported quarterly profits of about 200 companies. Book value follows the same price basis, which corrects Bosch after its share split.
+- Loss-making companies no longer get a fair value.
+- Wide tables no longer push the page sideways on phones. Index and quarter-on-year charts handle short histories.
+
 ## v2.3.0 — 2026-12-25
 ### New: Stocks and Sectors (real NSE closing data)
 - **Today**: market in one page — breadth, index levels, movers, sectors, FII/DII flows, 52-week highs and lows, headlines. It is now the landing page.

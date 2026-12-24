@@ -30,13 +30,15 @@ function baseMetrics(s,d){
   m.promoter=d.promoter;m.fii=d.fii;m.dii=d.dii;m.dy=d.dy;
   let f=0;if(m.npTTM>0)f++;if(fin||m.fcfTTM>0)f++;if(fin||(m.fcfTTM>m.npTTM))f++;if(m.roePrev!=null&&m.roe>m.roePrev)f++;if(m.ebitdaMprev!=null&&m.ebitdaM>m.ebitdaMprev)f++;if(m.rev1y>0)f++;if(m.np1y>0)f++;if(fin||(m.de!=null&&m.de<1))f++;m.fscore=f;
  }
+ if(d.gap&&d.src.px==='eod'&&d.src.f==='real')rtGap(m,RD.by[s.sym]);
+ if(d.src.f==='real')rtFund(m,RD.by[s.sym],d);
  return m;
 }
 function dcfValue(f0,g1,g2,gt,r){let pv=0,f=f0;for(let t=1;t<=10;t++){f*=1+(t<=5?g1:g2);pv+=f/Math.pow(1+r,t)}pv+=f*(1+gt)/(r-gt)/Math.pow(1+r,10);return pv}
 function valuation(s,m,sec,ov){
- const d=S.D[s.sym];m.iv={};if(!m.hasF||!d.shares)return;
+ const d=S.D[s.sym]||m._d;m.iv={};if(!m.hasF||!d.shares)return;
  const r=(ov&&ov.disc!=null?ov.disc:S.cfg.disc)/100,gt=(ov&&ov.tg!=null?ov.tg:S.cfg.tg)/100;
- const gDef=clamp(m.rev3y!=null?m.rev3y:(m.rev1y!=null?m.rev1y:0.08),-0.05,0.25);
+ const gDef=clamp(m.rev3y!=null?m.rev3y:m.rev5y!=null?m.rev5y:(m.rev1y!=null?m.rev1y:0.08),-0.05,0.25);
  const g1=ov&&ov.g1!=null?ov.g1/100:gDef,g2=ov&&ov.g2!=null?ov.g2/100:gDef/2;
  m.mshare=sec&&sec.rev>0&&m.revTTM>0?m.revTTM/sec.rev:null;
  if(!m.fin&&m.fcfTTM>0){const eq=dcfValue(m.fcfTTM,g1,g2,gt,r)-(d.debt||0)+(d.cash||0);m.iv.dcf=eq>0?eq/d.shares:null}
@@ -44,17 +46,17 @@ function valuation(s,m,sec,ov){
  if(m.epsTTM>0){const gp=clamp((m.np3y!=null?m.np3y:gDef)*100,0,20);m.iv.gf=m.epsTTM*(8.5+2*gp)*4.4/S.cfg.aaa}
  if(m.epsTTM>0&&sec&&sec.medPE)m.iv.pef=sec.medPE*m.epsTTM;
  if(m.fin&&m.roe!=null&&m.bvps){const g=Math.min(clamp(gDef,0,0.2),r-0.02);m.iv.jpb=m.bvps*Math.max(0,(m.roe-g)/(r-g))}
- m.iv.avg=median(Object.values(m.iv).filter(x=>x>0));m.ups=m.iv.avg?m.iv.avg/m.price-1:null;m.g1=g1;m.g2=g2;
+ m.iv.avg=median(Object.values(m.iv).filter(x=>x>0));m.ups=m.iv.avg?m.iv.avg/m.price-1:null;m.g1=g1;m.g2=g2;if(m.oneoff||(RT.on&&m.npTTM<0)){m.iv={};m.ups=null}
 }
 function scoreIt(s,m,sec){
  const W=S.cfg.w,R=[];const C={};
  if(m.sma200!=null){C.trend=(m.price>m.sma200?40:0)+(m.sma50>m.sma200?30:0)+(m.price>m.sma50?30:0)}else C.trend=(m.price>m.sma50?60:20);
- const rs=m.rsi;const rsS=rs>=50&&rs<=70?100:((rs>=40&&rs<50)||(rs>70&&rs<=80))?60:20;C.mom=0.6*rsS+0.4*(m.macdH>0?100:0);
+ const rs=m.rsi;const rsS=rs>=50&&rs<=70?100:((rs>=40&&rs<50)||(rs>70&&rs<=80))?60:20;C.mom=m.macdH==null?rsS:0.6*rsS+0.4*(m.macdH>0?100:0);
  if(m.hasF){
-  const parts=[];if(m.ups!=null)parts.push([clamp(50+m.ups*125),0.6]);if(m.pe&&sec&&sec.medPE)parts.push([clamp(sec.medPE/m.pe*50),0.4]);
+  const parts=[];if(!m.oneoff){if(m.ups!=null)parts.push([clamp(50+m.ups*125),0.6]);if(m.pe&&sec&&sec.medPE)parts.push([clamp(sec.medPE/m.pe*50),0.4])}
   if(parts.length){const ws=parts.reduce((a,x)=>a+x[1],0);C.val=parts.reduce((a,x)=>a+x[0]*x[1],0)/ws}
   if(m.roe!=null){const roeS=clamp((m.roe-0.05)/0.20*100);C.qual=m.fin?roeS:0.55*roeS+0.30*clamp(100-(m.de||0)*60)+0.15*clamp(m.npM/0.15*100)}
-  C.growth=0.5*clamp(((m.rev3y??m.rev1y??0))/0.20*100)+0.3*clamp(((m.np3y??m.np1y??0))/0.25*100)+0.2*clamp(((m.revYoY??0)+0.05)/0.25*100);
+  C.growth=0.5*clamp(((m.rev3y??m.rev5y??m.rev1y??0))/0.20*100)+0.3*clamp(((m.np3y??m.np1y??0))/0.25*100)+0.2*clamp(((m.revYoY??0)+0.05)/0.25*100);
  }
  C.risk=0.6*clamp(100-(m.vol-0.15)/0.30*100)+0.4*clamp(100+m.mdd/0.4*100);
  let tw=0,ts=0;for(const k in W){if(C[k]!=null){ts+=C[k]*W[k];tw+=W[k]}}
@@ -63,21 +65,25 @@ function scoreIt(s,m,sec){
  if(m.sma200!=null)ok(m.price>m.sma200,`Price ${m.price>m.sma200?'above':'below'} 200-DMA (${fN(m.sma200)})`);
  if(m.sma200!=null)ok(m.sma50>m.sma200,m.sma50>m.sma200?'50-DMA above 200-DMA (golden-cross regime)':'50-DMA below 200-DMA (death-cross regime)');
  ok(rs>=45&&rs<=72,`RSI(14) ${fN(rs,1)} — ${rs>72?'overbought':rs<30?'oversold':rs<45?'weak':'healthy momentum'}`);
- ok(m.macdH>0,`MACD histogram ${m.macdH>0?'positive':'negative'}`);
- ok(m.stDir===1,`Supertrend(10,3) ${m.stDir===1?'bullish':'bearish'} · line ${fN(m.stLine)}`);
+ if(m.macdH!=null)ok(m.macdH>0,`MACD histogram ${m.macdH>0?'positive':'negative'}`);
+ if(m.stDir!=null)ok(m.stDir===1,`Supertrend(10,3) ${m.stDir===1?'bullish':'bearish'} · line ${fN(m.stLine)}`);
  if(m.ups!=null)ok(m.ups>0.1,`Intrinsic value ${fN(m.iv.avg)} → ${fPt(m.ups)} ${m.ups>0?'upside':'downside'}`);
  if(m.roe!=null)ok(m.roe>0.15,`ROE ${fPp(m.roe)}`);
  if(m.de!=null&&!m.fin)ok(m.de<0.8,`Debt/Equity ${fN(m.de)}`);
  if(m.rev3y!=null)ok(m.rev3y>0.10,`Revenue 3Y CAGR ${fPp(m.rev3y)}`);
+ if(m.rev3y==null&&m.rev5y!=null)ok(m.rev5y>0.10,`Sales grew ${fPp(m.rev5y)} a year over 5 years`);
+ if(m.pledge>10)ok(false,`Promoters pledged ${fN(m.pledge,0)}% of their shares`);
+ if(m.oneoff)ok(false,'Last year’s profit looks like a one-off gain, so no fair value is given and it cannot reach BUY ZONE');
  if(m.np3y!=null)ok(m.np3y>0.12,`Profit 3Y CAGR ${fPp(m.np3y)}`);
  ok(m.vol<0.35,`Annualised volatility ${fPp(m.vol)}`);
  ok(m.offH>-0.25,`${fPt(m.offH)} from 52-week high`);
  m.reasons=R;
  const hardExit=(m.sma200!=null&&m.price<m.sma200&&m.sma50<m.sma200&&m.stDir===-1);
  let v;if(hardExit)v='EXIT';else if(m.score>=68&&C.trend>=70)v='BUY ZONE';else if(m.score>=55)v='HOLD';else if(m.score>=42)v='WAIT';else v='EXIT';
+ if(m.oneoff&&v==='BUY ZONE')v='HOLD';
  m.verdict=v;m.hardExit=hardExit;
  // Opportunity: fundamentally strong + materially down + undervalued
- const good=m.hasF&&(C.qual||0)>=60&&(C.growth||0)>=50&&(m.npTTM>0);
+ const good=m.hasF&&(C.qual||0)>=60&&(C.growth||0)>=50&&(m.npTTM>0)&&!m.oneoff;
  const down=m.offH<=-0.15||(m.r3m!=null&&m.r3m<=-0.08);
  m.opp=good&&down&&(m.ups==null||m.ups>0.05)&&!hardExit;
  m.oppScore=m.opp?((C.qual+C.growth)/2+(-m.offH*100)+(m.ups||0)*60):null;
@@ -88,6 +94,7 @@ function computeAll(){
  const M={};for(const s of S.uni){const d=S.D[s.sym];if(!d||!d.bars||d.bars.length<30)continue;try{M[s.sym]=baseMetrics(s,d)}catch(e){console.warn(s.sym,e)}}
  const sec={};for(const s of S.uni){const m=M[s.sym];if(!m)continue;const a=sec[s.sector]||(sec[s.sector]={rev:0,pes:[],n:0,chg:[]});if(m.revTTM>0)a.rev+=m.revTTM;if(m.pe>0&&m.pe<250)a.pes.push(m.pe);a.chg.push(m.chgp);a.n++}
  for(const k in sec){sec[k].medPE=median(sec[k].pes);sec[k].avgChg=mean(sec[k].chg)}
+ if(RT.on)for(const k in sec)if(RT.sec[k]){sec[k].medPE=RT.sec[k].medPE;sec[k].rev=RT.sec[k].rev}
  S.SEC=sec;
  for(const s of S.uni){const m=M[s.sym];if(!m)continue;valuation(s,m,sec[s.sector]);scoreIt(s,m,sec[s.sector])}
  S.M=M;

@@ -70,3 +70,8 @@ html[data-theme=light] .g5,html[data-theme=light] .g4{color:#047857}html[data-th
  body.real header.top{flex-wrap:nowrap}body.real header.top #search{display:none}
 }
 @media(max-width:360px){.stz6{grid-template-columns:1fr 1fr}}
+/* waiting for real prices in the older sections */
+.rtw{text-align:center;padding:44px 20px!important}.rtw h3{justify-content:center}.rtw div{height:8px;max-width:420px;margin:14px auto;border-radius:8px;background:var(--p3);overflow:hidden}.rtw i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#F5A524,#34D399);transition:width .2s}
+body.rtl #banner,body.rtl #modeBadge{display:none!important}
+@media(max-width:1400px){#tab-events :not(.tw)>table.t{display:block;max-width:100%;overflow-x:auto}}
+@media(max-width:800px){.tab :not(.tw)>table.t{display:block;max-width:100%;overflow-x:auto}.tab .row{min-width:0;max-width:100%}.tab .row>*{max-width:100%}.tab .row>.btn{white-space:normal}.tab .opp{grid-template-columns:minmax(0,1fr)!important}.tab .opp .ic{min-width:0;max-width:100%;overflow-wrap:anywhere}.tab .opp>*,.wlWrap>*,.wlMainCol>*{min-width:0;max-width:100%}}

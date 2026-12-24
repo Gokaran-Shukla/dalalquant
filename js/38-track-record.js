@@ -18,11 +18,11 @@ function importMembership(text) { const rows = parseCSV(text); const h = rows[0]
 // --- metrics at a past date, using only data available then
 function metricsAt(date) { const out = {}; const sec = {};
   for (const s of S.uni.filter(x => x.mkt === 'IN')) { const D = S.D[s.sym]; if (!D) continue; const i = D.bars.findIndex(b => b.t > date); const bars = i < 0 ? D.bars : D.bars.slice(0, i); if (bars.length < 210) continue;
-    const d = Object.assign({}, D, { bars, q: pitQuarters(D.q, date) }); let m; try { m = baseMetrics(s, d) } catch (e) { continue } out[s.sym] = { m, s, d }; const a = sec[s.sector] || (sec[s.sector] = { rev: 0, pes: [] }); if (m.revTTM > 0) a.rev += m.revTTM; if (m.pe > 0 && m.pe < 250) a.pes.push(m.pe) }
+    const d = Object.assign({}, D, { bars, q: pitQuarters(D.q, date), gap: null, src: { px: D.src.px, f: D.src.f === 'real' ? 'past' : D.src.f } }); /* 'past': never today's reported ratios */ let m; try { m = baseMetrics(s, d) } catch (e) { continue } out[s.sym] = { m, s, d }; const a = sec[s.sector] || (sec[s.sector] = { rev: 0, pes: [] }); if (m.revTTM > 0) a.rev += m.revTTM; if (m.pe > 0 && m.pe < 250) a.pes.push(m.pe) }
   for (const k in sec) sec[k].medPE = median(sec[k].pes);
   for (const k in out) { const { m, s } = out[k]; try { valuation(s, m, sec[s.sector]); scoreIt(s, m, sec[s.sector]) } catch (e) { } }
   return out }
-function fwdRet(sym, date, h) { const b = S.D[sym].bars; const i = b.findIndex(x => x.t >= date); if (i < 0 || i + h >= b.length) return null; return b[i + h].c / b[i].c - 1 }
+function fwdRet(sym, date, h) { if (!S.D[sym]) return null; const b = S.D[sym].bars; const i = b.findIndex(x => x.t >= date); if (i < 0 || i + h >= b.length) return null; return b[i + h].c / b[i].c - 1 }
 
 // --- historical replay: re-score every stock every 5 trading days, then measure what happened next
 async function runReplay() { if (S.tr.busy) return; S.tr.busy = true; renderTrack(); await new Promise(r => setTimeout(r, 20));
@@ -34,7 +34,7 @@ async function runReplay() { if (S.tr.busy) return; S.tr.busy = true; renderTrac
   S.tr.replay = { rows, dates, survivors: !Object.keys(S.memHist).length }; S.tr.busy = false; renderTrack() }
 
 // --- live ledger: one entry per stock per trading day, scored as the future arrives
-function trLog() { const day = S.dates[S.dates.length - 1]; if (S.tr._loggedFor === day) return; S.tr._loggedFor = day; const have = new Set(S.tr.ledger.filter(e => e.t === day).map(e => e.sym)); let n = 0;
+function trLog() { if (RT.state === 'idle' || RT.state === 'loading') return; if (RT.on) S.tr.ledger = S.tr.ledger.filter(e => e.src !== 'sim'); const day = S.dates[S.dates.length - 1]; if (S.tr._loggedFor === day) return; S.tr._loggedFor = day; const have = new Set(S.tr.ledger.filter(e => e.t === day).map(e => e.sym)); let n = 0;
   for (const s of S.uni.filter(x => x.mkt === 'IN')) { const m = S.M[s.sym]; if (!m || have.has(s.sym)) continue; S.tr.ledger.push({ t: day, sym: s.sym, v: m.verdict, sc: m.score != null ? Math.round(m.score) : null, opp: m.opp ? 1 : 0, p: m.price, src: S.D[s.sym].src.px }); n++ }
   if (n) saveTr() }
 AFTER_COMPUTE.push(trLog);
@@ -52,7 +52,7 @@ function renderTrack() {
   const order = ['BUY ZONE', 'HOLD', 'WAIT', 'EXIT'];
   el.innerHTML = `<div class="card"><div class="row"><b style="font-size:15px">Signal track record</b><span class="sub">Does the DQ signal actually work? Every call is scored on what happened 1, 5 and 21 trading days later.</span>${dataMode().sim ? '<span class="badge b-sim">SIM DATA — run on real data before trusting</span>' : ''}</div></div>
  <div class="card"><h3>Historical replay (point-in-time) <span class="r"><button class="btn" data-act="trReplay" ${S.tr.busy ? 'disabled' : ''}>${S.tr.busy ? 'Replaying…' : R ? 'Re-run replay' : 'Run replay (~60 dates × all stocks)'}</button></span></h3><div id="trProg" class="sub"></div>
-  ${R ? `<div class="kv">${kv('Signals scored', R.rows.length)}${kv('Dates', R.dates.length)}${kv('Fundamentals', 'point-in-time (results date)')}${kv('Universe', R.survivors ? '<span class="wa">today\'s members (survivorship bias)</span>' : 'historical membership')}</div>
+  ${R ? `<div class="kv">${kv('Signals scored', R.rows.length)}${kv('Dates', R.dates.length)}${kv('Fundamentals', RT.on ? 'left out: old company figures are not in the free data, so this tests the price signals' : 'point-in-time (results date)')}${kv('Universe', R.survivors ? '<span class="wa">today\'s members (survivorship bias)</span>' : 'historical membership')}</div>
   ${tbl(bucketStats(R.rows, 'v').sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)), 'Signal')}
   <div class="g2e" style="margin-top:8px"><div><div class="h3">Average 21-day excess return by score decile</div><canvas id="trDec" style="height:190px"></canvas><div class="note">A working score shows a rising staircase from decile 1 (lowest scores) to 10. Note: replay dates are 5 days apart, so 21-day windows overlap and t-stats overstate significance (divide by ≈2).</div></div><div><div class="h3">Equity: long every BUY ZONE call (5-day hold) vs equal-weight universe</div><canvas id="trEq" style="height:190px"></canvas></div></div>
   <div class="h3" style="margin-top:8px">Opportunity flag</div>${tbl(bucketStats(R.rows, r => r.opp ? 'Flagged opportunity' : 'Not flagged'), 'Group')}` : '<div class="mu">Re-scores every stock every 5 trading days over the last ~300 days using only the prices and results that were public on each date, then measures forward returns and excess over the equal-weight universe.</div>'}</div>
