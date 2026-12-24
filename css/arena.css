@@ -1,0 +1,20 @@
+/* Model Arena + Model Derivations (extends .iq) */
+.ar .lead{font:600 19px/1.35 'Space Grotesk',Inter,sans-serif;margin:0 0 8px;color:var(--tx)}
+.ar .card p{line-height:1.6;margin:8px 0}
+.ar .tiles4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:14px 0}
+.ar .tiles4 span{display:block;font-size:12px;color:var(--mu)}.ar .tiles4 b{display:block;font:700 22px 'Space Grotesk',Inter,sans-serif;margin:2px 0}.ar .tiles4 i{font-style:normal;font-size:12px;color:var(--mu)}
+.ar .arleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin:4px 0 8px}.ar .arleg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.ar .arh{font:600 21px 'Space Grotesk',Inter,sans-serif;margin:16px 0 4px}
+.ar .arpick{display:flex;flex-wrap:wrap;gap:8px 4px;margin:6px 0}
+.ar .arans{font-size:17px;margin:12px 0 4px}.ar .arcmp td{white-space:normal;vertical-align:top;width:50%}
+.ar .ghost{min-height:40px}.ar select#arSel{min-height:44px;border-radius:10px}
+.ar .chk .val{max-width:46vw}
+.ar table.it td .small{white-space:normal;min-width:150px}
+.md .art .fail{border-left:3px solid #F87171;background:var(--p2);border-radius:0 12px 12px 0;padding:10px 14px;margin:12px 0}
+.md .art ol.st{padding-left:20px}.md .art ol.st>li{margin:12px 0}
+.md .key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:600}
+.md .mdnav{display:none}
+@media(max-width:900px){.md .toc{display:none}.md .mdnav{display:block;margin-bottom:10px}.md .art h2{scroll-margin-top:165px}.md .mdnav select{width:100%;min-height:44px;border-radius:10px}.md .art{padding:16px 15px}.ar .hero{padding:16px 14px}}
+.md h2{scroll-margin-top:110px}
+html[data-theme=light] .iq .go{color:#fff}
+html[data-theme=light] .iq{--iq-g:#047857;--iq-r:#B91C1C;--iq-a:#B45309;--iq-b:#1D4ED8;--iq-v:#6D28D9;--iq-c:#0E7490}

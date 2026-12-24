@@ -5,8 +5,8 @@
      green = cash flows / earnings, red = discount rates, blue = growth, amber = values & prices,
      violet = probabilities & weights, cyan = volatility & errors. */
 const IQ_MACROS = {
-  '\\cf': '\\textcolor{#34D399}{#1}', '\\rt': '\\textcolor{#F87171}{#1}', '\\gr': '\\textcolor{#60A5FA}{#1}',
-  '\\vl': '\\textcolor{#F5A524}{#1}', '\\pr': '\\textcolor{#A78BFA}{#1}', '\\sg': '\\textcolor{#22D3EE}{#1}'
+  '\\cf': '\\textcolor{##34D399}{#1}', '\\rt': '\\textcolor{##F87171}{#1}', '\\gr': '\\textcolor{##60A5FA}{#1}',
+  '\\vl': '\\textcolor{##F5A524}{#1}', '\\pr': '\\textcolor{##A78BFA}{#1}', '\\sg': '\\textcolor{##22D3EE}{#1}'
 };
 let _iqKatex = null;
 function iqKatex() {
